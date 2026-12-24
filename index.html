@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ma checklist Marvel</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1a2030;--muted:#aab3c5;--accent:#e62429;--line:#30394d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#111827,#090b11);color:#f5f6fa;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:850px;margin:auto;padding:26px 16px 60px}header{text-align:center;margin-bottom:22px}h1{font-size:clamp(28px,6vw,42px);margin:0 0 5px}header p{color:var(--muted);margin:0}
+.stats{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:20px 0;position:sticky;top:8px;z-index:3;box-shadow:0 8px 30px #0006}
+.statrow{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:650}.track{height:9px;background:#30394d;border-radius:9px;margin-top:11px;overflow:hidden}.fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.controls input{flex:1;min-width:180px}
+input[type=search]{background:#0f1420;color:white;border:1px solid var(--line);border-radius:10px;padding:11px}
+button,.importbtn{border:1px solid var(--line);background:#242c3e;color:#fff;padding:10px 13px;border-radius:10px;font-weight:600;display:inline-block;cursor:pointer}
+section{background:var(--panel);border:1px solid var(--line);border-radius:15px;margin:13px 0;overflow:hidden}
+h2{font-size:17px;margin:0;padding:14px 16px;background:#222a3b}
+ul{list-style:none;padding:5px 15px 12px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+li label{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;color:#e8ebf2;cursor:pointer}
+li input{accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto;margin:2px 0 0}
+li.done label span{text-decoration:line-through;color:#8993a8}
+.note{color:var(--muted);font-size:13px;margin:18px 2px}
+a{color:#ff777b}
+@media(max-width:560px){ul{grid-template-columns:1fr}.stats{top:4px}}
+@media print{body{background:white;color:#111}.stats{position:static;box-shadow:none}section{break-inside:avoid;background:white;border-color:#bbb}h2{background:#eee;color:#111}li label{color:#111}.controls{display:none}}
+</style></head><body><main>
+<header><h1>🦸 Ma checklist Marvel</h1><p>Coche les films et séries au fur et à mesure de ton visionnage.</p></header>
+<div class="stats"><div class="statrow"><span id="count">0 / 125 vus</span><span id="percent">0 %</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="controls"><input id="search" type="search" placeholder="Rechercher un titre…"><button id="showAll">Tout afficher</button><button id="showTodo">À voir seulement</button><button id="export">Exporter ma progression</button><label class="importbtn">Importer une sauvegarde<input id="importFile" type="file" accept="application/json,.json" hidden></label><button onclick="window.print()">Imprimer</button></div>
+<div id="list"></div>
+<p class="note">Astuce : ta progression est enregistrée sur ce site dans le navigateur de cet appareil. Utilise « Exporter ma progression » pour garder une copie si tu changes d’appareil ou de navigateur. Cette sélection couvre les grandes adaptations cinéma et TV citées dans les listes courantes ; elle n’inclut pas absolument chaque série animée ancienne, téléfilm ou apparition Marvel.</p>
+<p class="note">Liste MCU de référence : <a href="https://www.disneyplus.com/explore/articles/marvel-movies-in-order" target="_blank" rel="noopener">guide officiel Disney+ — films, séries et spéciaux</a>.</p>
+</main>
+<script>
+const items = [{"category": "MCU — Films", "title": "Iron Man (2008)"}, {"category": "MCU — Films", "title": "The Incredible Hulk (2008)"}, {"category": "MCU — Films", "title": "Iron Man 2 (2010)"}, {"category": "MCU — Films", "title": "Thor (2011)"}, {"category": "MCU — Films", "title": "Captain America: The First Avenger (2011)"}, {"category": "MCU — Films", "title": "The Avengers (2012)"}, {"category": "MCU — Films", "title": "Iron Man 3 (2013)"}, {"category": "MCU — Films", "title": "Thor: The Dark World (2013)"}, {"category": "MCU — Films", "title": "Captain America: The Winter Soldier (2014)"}, {"category": "MCU — Films", "title": "Guardians of the Galaxy (2014)"}, {"category": "MCU — Films", "title": "Avengers: Age of Ultron (2015)"}, {"category": "MCU — Films", "title": "Ant-Man (2015)"}, {"category": "MCU — Films", "title": "Captain America: Civil War (2016)"}, {"category": "MCU — Films", "title": "Doctor Strange (2016)"}, {"category": "MCU — Films", "title": "Guardians of the Galaxy Vol. 2 (2017)"}, {"category": "MCU — Films", "title": "Spider-Man: Homecoming (2017)"}, {"category": "MCU — Films", "title": "Thor: Ragnarok (2017)"}, {"category": "MCU — Films", "title": "Black Panther (2018)"}, {"category": "MCU — Films", "title": "Avengers: Infinity War (2018)"}, {"category": "MCU — Films", "title": "Ant-Man and the Wasp (2018)"}, {"category": "MCU — Films", "title": "Captain Marvel (2019)"}, {"category": "MCU — Films", "title": "Avengers: Endgame (2019)"}, {"category": "MCU — Films", "title": "Spider-Man: Far From Home (2019)"}, {"category": "MCU — Films", "title": "Black Widow (2021)"}, {"category": "MCU — Films", "title": "Shang-Chi and the Legend of the Ten Rings (2021)"}, {"category": "MCU — Films", "title": "Eternals (2021)"}, {"category": "MCU — Films", "title": "Spider-Man: No Way Home (2021)"}, {"category": "MCU — Films", "title": "Doctor Strange in the Multiverse of Madness (2022)"}, {"category": "MCU — Films", "title": "Thor: Love and Thunder (2022)"}, {"category": "MCU — Films", "title": "Black Panther: Wakanda Forever (2022)"}, {"category": "MCU — Films", "title": "Ant-Man and the Wasp: Quantumania (2023)"}, {"category": "MCU — Films", "title": "Guardians of the Galaxy Vol. 3 (2023)"}, {"category": "MCU — Films", "title": "The Marvels (2023)"}, {"category": "MCU — Films", "title": "Deadpool & Wolverine (2024)"}, {"category": "MCU — Films", "title": "Captain America: Brave New World (2025)"}, {"category": "MCU — Films", "title": "Thunderbolts* (2025)"}, {"category": "MCU — Films", "title": "The Fantastic Four: First Steps (2025)"}, {"category": "MCU — Films", "title": "Spider-Man: Brand New Day (2026)"}, {"category": "MCU — Films", "title": "Avengers: Doomsday (2026)"}, {"category": "MCU — Séries live-action", "title": "Agents of S.H.I.E.L.D. (2013–2020)"}, {"category": "MCU — Séries live-action", "title": "Agent Carter (2015–2016)"}, {"category": "MCU — Séries live-action", "title": "Inhumans (2017)"}, {"category": "MCU — Séries live-action", "title": "WandaVision (2021)"}, {"category": "MCU — Séries live-action", "title": "The Falcon and the Winter Soldier (2021)"}, {"category": "MCU — Séries live-action", "title": "Loki — saisons 1 et 2 (2021–2023)"}, {"category": "MCU — Séries live-action", "title": "Hawkeye (2021)"}, {"category": "MCU — Séries live-action", "title": "Moon Knight (2022)"}, {"category": "MCU — Séries live-action", "title": "Ms. Marvel (2022)"}, {"category": "MCU — Séries live-action", "title": "She-Hulk: Attorney at Law (2022)"}, {"category": "MCU — Séries live-action", "title": "Secret Invasion (2023)"}, {"category": "MCU — Séries live-action", "title": "Echo (2024)"}, {"category": "MCU — Séries live-action", "title": "Agatha All Along (2024)"}, {"category": "MCU — Séries live-action", "title": "Daredevil: Born Again — saisons disponibles (2025–2026)"}, {"category": "MCU — Séries live-action", "title": "Ironheart (2025)"}, {"category": "MCU — Séries live-action", "title": "Wonder Man (2026)"}, {"category": "MCU — Séries live-action", "title": "VisionQuest (2026)"}, {"category": "MCU — Animation", "title": "What If...? — saisons 1 à 3 (2021–2024)"}, {"category": "MCU — Animation", "title": "I Am Groot (2022–2023)"}, {"category": "MCU — Animation", "title": "Eyes of Wakanda (2025)"}, {"category": "MCU — Animation", "title": "Marvel Zombies (2025)"}, {"category": "MCU — Animation", "title": "Your Friendly Neighborhood Spider-Man (2025)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "Werewolf by Night (2022)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "The Guardians of the Galaxy Holiday Special (2022)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "The Consultant (One-Shot, 2011)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "A Funny Thing Happened on the Way to Thor’s Hammer (One-Shot, 2011)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "Item 47 (One-Shot, 2012)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "Agent Carter (One-Shot, 2013)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "All Hail the King (One-Shot, 2014)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "Team Thor: Part 1 (2016)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "Team Thor: Part 2 (2017)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "Team Darryl (2018)"}, {"category": "MCU — Spéciaux & courts-métrages", "title": "The Punisher: One Last Kill (2026)"}, {"category": "Sony — Spider-Man & associés", "title": "Spider-Man (2002)"}, {"category": "Sony — Spider-Man & associés", "title": "Spider-Man 2 (2004)"}, {"category": "Sony — Spider-Man & associés", "title": "Spider-Man 3 (2007)"}, {"category": "Sony — Spider-Man & associés", "title": "The Amazing Spider-Man (2012)"}, {"category": "Sony — Spider-Man & associés", "title": "The Amazing Spider-Man 2 (2014)"}, {"category": "Sony — Spider-Man & associés", "title": "Venom (2018)"}, {"category": "Sony — Spider-Man & associés", "title": "Spider-Man: Into the Spider-Verse (2018)"}, {"category": "Sony — Spider-Man & associés", "title": "Venom: Let There Be Carnage (2021)"}, {"category": "Sony — Spider-Man & associés", "title": "Morbius (2022)"}, {"category": "Sony — Spider-Man & associés", "title": "Spider-Man: Across the Spider-Verse (2023)"}, {"category": "Sony — Spider-Man & associés", "title": "Madame Web (2024)"}, {"category": "Sony — Spider-Man & associés", "title": "Venom: The Last Dance (2024)"}, {"category": "Sony — Spider-Man & associés", "title": "Kraven the Hunter (2024)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men (2000)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X2: X-Men United (2003)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men: The Last Stand (2006)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men Origins: Wolverine (2009)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men: First Class (2011)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "The Wolverine (2013)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men: Days of Future Past (2014)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "Fantastic Four (2005)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "Fantastic Four: Rise of the Silver Surfer (2007)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "Fantastic Four (2015)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men: Apocalypse (2016)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "Deadpool (2016)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "Logan (2017)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "Deadpool 2 (2018)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "X-Men: Dark Phoenix (2019)"}, {"category": "Fox — X-Men & Fantastic Four", "title": "The New Mutants (2020)"}, {"category": "Autres adaptations — films", "title": "Howard the Duck (1986)"}, {"category": "Autres adaptations — films", "title": "Blade (1998)"}, {"category": "Autres adaptations — films", "title": "Blade II (2002)"}, {"category": "Autres adaptations — films", "title": "Hulk (2003)"}, {"category": "Autres adaptations — films", "title": "Daredevil (2003)"}, {"category": "Autres adaptations — films", "title": "The Punisher (2004)"}, {"category": "Autres adaptations — films", "title": "Elektra (2005)"}, {"category": "Autres adaptations — films", "title": "Ghost Rider (2007)"}, {"category": "Autres adaptations — films", "title": "Punisher: War Zone (2008)"}, {"category": "Autres adaptations — films", "title": "Ghost Rider: Spirit of Vengeance (2011)"}, {"category": "Autres adaptations — films", "title": "Blade: Trinity (2004)"}, {"category": "Séries Marvel hors MCU", "title": "Blade: The Series (2006)"}, {"category": "Séries Marvel hors MCU", "title": "The Gifted (2017–2019)"}, {"category": "Séries Marvel hors MCU", "title": "Legion (2017–2019)"}, {"category": "Séries Marvel hors MCU", "title": "Marvel’s Runaways (2017–2019)"}, {"category": "Séries Marvel hors MCU", "title": "Cloak & Dagger (2018–2019)"}, {"category": "Séries Marvel hors MCU", "title": "The Defenders (2017)"}, {"category": "Séries Marvel hors MCU", "title": "Daredevil (2015–2018)"}, {"category": "Séries Marvel hors MCU", "title": "Jessica Jones (2015–2019)"}, {"category": "Séries Marvel hors MCU", "title": "Luke Cage (2016–2018)"}, {"category": "Séries Marvel hors MCU", "title": "Iron Fist (2017–2018)"}, {"category": "Séries Marvel hors MCU", "title": "The Punisher (2017–2019)"}, {"category": "Séries Marvel hors MCU", "title": "X-Men ’97 (2024–)"}, {"category": "Séries Marvel hors MCU", "title": "Spider-Noir (2026)"}];
+const key='marvel-checklist-progress-v2';
+const oldKey='marvel-checklist-progress-v1';
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(key)||localStorage.getItem(oldKey)||'{}')}catch(e){}
+let mode='all';
+let dbPromise;
+function openDB(){
+ if(!('indexedDB' in window)) return Promise.resolve(null);
+ if(dbPromise) return dbPromise;
+ dbPromise=new Promise(resolve=>{
+  const req=indexedDB.open('MarvelChecklistDB',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('progress'))req.result.createObjectStore('progress')};
+  req.onsuccess=()=>resolve(req.result); req.onerror=()=>resolve(null);
+ }); return dbPromise;
+}
+async function loadBackup(){
+ const db=await openDB(); if(!db)return;
+ const value=await new Promise(resolve=>{try{const r=db.transaction('progress','readonly').objectStore('progress').get('checked');r.onsuccess=()=>resolve(r.result||{});r.onerror=()=>resolve({})}catch(e){resolve({})}});
+ if(value && Object.keys(value).length){checked={...value,...checked};save();render();}
+}
+
+const root=document.getElementById('list');
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(checked));localStorage.setItem(oldKey,JSON.stringify(checked));}catch(e){}
+ openDB().then(db=>{if(db)try{db.transaction('progress','readwrite').objectStore('progress').put(checked,'checked')}catch(e){}});
+}
+function update(){
+ const done=items.filter((x,i)=>checked[i]).length,p=Math.round(done/items.length*100);
+ document.getElementById('count').textContent=done+' / '+items.length+' vus';
+ document.getElementById('percent').textContent=p+' %';
+ document.getElementById('fill').style.width=p+'%';
+}
+function render(){
+ root.innerHTML='';
+ const q=document.getElementById('search').value.trim().toLocaleLowerCase('fr');
+ const groups={};
+ items.forEach((x,i)=>{
+  if(q&&!x.title.toLocaleLowerCase('fr').includes(q)&&!x.category.toLocaleLowerCase('fr').includes(q))return;
+  if(mode==='todo'&&checked[i])return;
+  (groups[x.category] ||= []).push({...x,i});
+ });
+ Object.entries(groups).forEach(([cat,arr])=>{
+  const sec=document.createElement('section'),h=document.createElement('h2'),ul=document.createElement('ul');
+  h.textContent=cat+' · '+arr.filter(x=>checked[x.i]).length+'/'+arr.length;
+  arr.forEach(x=>{
+   const li=document.createElement('li');if(checked[x.i])li.className='done';
+   const label=document.createElement('label'),cb=document.createElement('input'),span=document.createElement('span');
+   cb.type='checkbox';cb.checked=!!checked[x.i];span.textContent=x.title;
+   cb.addEventListener('change',()=>{checked[x.i]=cb.checked;save();render();update()});
+   label.append(cb,span);li.append(label);ul.append(li);
+  });
+  sec.append(h,ul);root.append(sec);
+ });
+ update();
+}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('showAll').onclick=()=>{mode='all';render()};
+document.getElementById('showTodo').onclick=()=>{mode='todo';render()};
+document.getElementById('export').onclick=()=>{
+ const blob=new Blob([JSON.stringify({checked,items},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ma-progression-marvel.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+document.getElementById('importFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());const incoming=data.checked||data.progress||data;
+  if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Format invalide');
+  checked={...checked,...incoming};save();render();alert('Progression importée avec succès !');
+ }catch(err){alert('Impossible de lire cette sauvegarde. Choisis le fichier JSON exporté depuis la checklist.');}
+ e.target.value='';
+});
+render();loadBackup();
+</script></body></html>
